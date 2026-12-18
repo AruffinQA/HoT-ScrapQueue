@@ -1,6 +1,0 @@
-## Interface: 30300
-## Title: HoT Scrap Probe
-## Notes: Diagnostic tool: finds the Item Scrapper UI and records how it works. /sprobe
-## Version: 1.0
-## SavedVariables: HoTScrapProbeDB
-HoT_ScrapProbe.lua
