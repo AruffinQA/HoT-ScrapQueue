@@ -1,0 +1,6 @@
+## Interface: 30300
+## Title: HoT Scrap Queue
+## Notes: Pick bag slots once; they are fed into the Item Scrapper 9 at a time until they are all gone. Shows a 9x9 queue.
+## Version: 1.4
+## SavedVariablesPerCharacter: HoTScrapQueueDB
+HoT_ScrapQueue.lua
