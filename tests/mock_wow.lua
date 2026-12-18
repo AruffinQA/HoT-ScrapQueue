@@ -113,7 +113,7 @@ function GetTime() return W.now end
 function GetCVar() return "0" end
 function SetCVar() end
 
--- opts: quality (default 3), equip (default INVTYPE_TRINKET), name, catalyst, ilvl (default 200), noIlvl
+-- opts: quality (default 3), rarityLine (e.g. "Artifact"), equip (default INVTYPE_TRINKET), name, catalyst, ilvl (default 200), noIlvl
 function W.put(b, s, opts)
     opts = opts or {}
     W.n = W.n + 1
@@ -122,6 +122,7 @@ function W.put(b, s, opts)
     W.bags[b][s] = {link = "|Hitem:" .. id .. "|h[" .. name .. "]|h", tex = "tex" .. id, count = 1}
     W.itemQ[id], W.itemEquip[id], W.itemName[id] = opts.quality or 3, opts.equip or "INVTYPE_TRINKET", name
     local lines = {name}
+    if opts.rarityLine then lines[#lines + 1] = opts.rarityLine end
     if opts.catalyst then lines[#lines + 1] = opts.catalyst end
     lines[#lines + 1] = "Soulbound"
     if not opts.noIlvl then lines[#lines + 1] = "Item Level " .. (opts.ilvl or 200) end

@@ -118,6 +118,10 @@ local function scanItem(bag, slot, link, force)
             text = text:gsub("%s+$", "")
             info.lines[#info.lines + 1] = text
             if i >= 2 then
+                if not info.rarityLine then
+                    local word = text:lower()
+                    if word == "artifact" or word == "legendary" then info.rarityLine = word end
+                end
                 if not info.catalyst then
                     local lower = text:lower()
                     info.catalyst = CATALYST_BY_LOWER[lower]
@@ -174,11 +178,13 @@ local function ilvlLabel(r)
     return r[1] .. "-" .. r[2]
 end
 
--- Always on: Artifact and Legendary items, and anything without an item level (or below 10) unless
+-- Always on: Artifact and Legendary items (rarity 5 and up), and anything without an item level (or below 10) unless
 -- it is a grey item, a shirt or an exempt name. After those, your own keep list.
 local function protectReason(info)
-    if info.quality == 6 then return "Artifact rarity" end
-    if info.quality == 5 then return "Legendary rarity" end
+    -- This server reports Legendary as rarity 5 and Artifact as 7 (stock 3.3.5 uses 6), so protect
+    -- everything from 5 up, and also go by the word in the tooltip.
+    if info.quality == 5 or info.rarityLine == "legendary" then return "Legendary rarity" end
+    if (info.quality and info.quality >= 6) or info.rarityLine == "artifact" then return "Artifact rarity" end
     if info.catalyst and db.keepCat[info.catalyst] then return info.catalyst .. " catalyst" end
     if info.ilvl then
         for _, r in ipairs(ilvlRanges) do
@@ -1077,7 +1083,7 @@ SlashCmdList.HOTSCRAPQ = function(arg)
         if not link then msg("that slot is empty") return end
         local info = scanItem(b, sl, link, true)
         for i, line in ipairs(info.lines) do msg(i .. ": " .. line) end
-        msg("-> rarity: " .. tostring(info.quality) .. "   slot type: " .. tostring(info.equipLoc)
+        msg("-> rarity: " .. tostring(info.quality) .. "   tooltip rarity word: " .. tostring(info.rarityLine) .. "   slot type: " .. tostring(info.equipLoc)
             .. "   exempt from the no-item-level rule: " .. tostring(info.exempt))
         msg("-> catalyst: " .. tostring(info.catalyst) .. "   item level: " .. tostring(info.ilvl)
             .. "   readable: " .. tostring(info.loaded) .. "   kept: " .. tostring((protectReason(info))))

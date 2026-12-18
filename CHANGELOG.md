@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1
+- Fixed Artifact items not being protected: this server reports Artifact as rarity 7 (stock 3.3.5 uses 6),
+  so the rule now protects every rarity from 5 up, and also any item whose tooltip says "Artifact" or
+  "Legendary". `/scrapq scan` shows the tooltip rarity word.
+
 ## 1.4
 - Always-on protections: Artifact and Legendary items are never scrapped, and neither are items with
   no item level or an item level below 10. Grey items, shirts and the Ornate Spyglass are exempt from

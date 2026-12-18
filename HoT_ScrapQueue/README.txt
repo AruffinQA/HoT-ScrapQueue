@@ -1,4 +1,4 @@
-HoT Scrap Queue 1.4  (WoW 3.3.5a / ChromieCraft)
+HoT Scrap Queue 1.4.1  (WoW 3.3.5a / ChromieCraft)
 
 Two panels attach to the Item Scrapper window (Scrapping tab): the queue on its right and the
 Keep List on its left.
@@ -32,7 +32,8 @@ Keep List (left panel)
     the item is kept, not scrapped. Changing a filter mid-run applies to everything not yet loaded.
 
 Always kept (no setup needed)
-  * Artifact and Legendary items are never scrapped.
+  * Artifact and Legendary items are never scrapped (any rarity from 5 up, or a tooltip that says
+    "Artifact" / "Legendary").
   * Items with NO item level, or an item level BELOW 10, are never scrapped - except grey
     items, shirts and the Ornate Spyglass, which are allowed through that rule.
   * These show with a blue border like any other kept item; hover it to see why.
@@ -69,3 +70,4 @@ Commands: /scrapq clear     clear picked slots
      /scrapq remove  tests whether the addon can empty the scrapper by itself.
 1.4: Always-on protections: Artifact / Legendary items, and items with no item level or below 10
      (grey items, shirts and the Ornate Spyglass exempt). /scrapq scan now also shows rarity and slot type.
+1.4.1: fixed Artifact items not being protected (this server reports them as rarity 7).
