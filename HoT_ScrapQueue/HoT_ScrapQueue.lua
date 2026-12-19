@@ -7,7 +7,8 @@ local ADDON = "HoT_ScrapQueue"
 local MAX_SCRAP = 9          -- the real scrapper holds 9 items per batch
 local GRID_N, CELL, GAP = 9, 25, 2
 local SEL_COLS, SEL_CELL = 16, 17
-local TICK = 0.15
+local TICK = 0.03         -- how often the engine checks progress (seconds)
+local SETTLE = 0.05       -- pause between a finished batch and loading the next one
 local BATCH_TIMEOUT = 10     -- seconds to wait for a scrap to finish before giving up
 local GOLD = {1, 0.82, 0.35}
 
@@ -296,10 +297,8 @@ local function hasMore()
 end
 
 local function loadedGone()
-    for key in pairs(session.loaded) do
-        for _, e in ipairs(session.entries) do
-            if e.key == key and GetContainerItemLink(e.bag, e.slot) == e.link then return false end
-        end
+    for _, e in ipairs(session.entries) do
+        if session.loaded[e.key] and GetContainerItemLink(e.bag, e.slot) == e.link then return false end
     end
     return true
 end
@@ -428,13 +427,21 @@ local function clickScrap()
     engine.clicking = false
     if not ok then stopEngine("Couldn't click Scrap: " .. tostring(err)) return end
     engine.state, engine.t = "scrapwait", GetTime()
+    engine.clickedAt = engine.t
+    if engine.timing and engine.doneAt then
+        msg(string.format("addon: refilled and re-clicked Scrap %.2fs after the batch finished", engine.t - engine.doneAt))
+    end
     setStatus("Scrapping... (batch " .. (engine.batch or 1) .. ")")
 end
 
 local function batchDone()
     session.loaded = {}
+    engine.doneAt = GetTime()
+    if engine.timing and engine.clickedAt then
+        msg(string.format("batch %d: the game took %.2fs to scrap it", engine.batch or 1, engine.doneAt - engine.clickedAt))
+    end
     if hasMore() then
-        engine.state, engine.nextAt = "gap", GetTime() + 0.3
+        engine.state, engine.nextAt = "gap", GetTime() + SETTLE
         engine.batch = (engine.batch or 1) + 1
         setStatus("Next batch...")
     else
@@ -464,6 +471,7 @@ local function finishFill()
     engine.state, engine.t = "ready", GetTime()
     if engine.autoClick then
         setStatus("Starting scrap...")
+        clickScrap() -- straight away; if the button is still busy the "ready" state keeps retrying
     else
         setStatus("Loaded " .. n .. " - click Scrap.")
     end
@@ -535,7 +543,7 @@ local function tick()
     elseif s == "ready" then
         if scrapCount() == 0 then
             stopEngine("The scrapper was emptied.")
-        elseif engine.autoClick and now - engine.t >= 0.2 then
+        elseif engine.autoClick then
             clickScrap()
         end
     elseif s == "gap" then
@@ -575,6 +583,7 @@ local function onScrapClicked()
     end
     engine.running, engine.batch = true, engine.batch or 1
     engine.state, engine.t = "scrapwait", GetTime()
+    engine.clickedAt = engine.t
     setStatus("Scrapping... (batch " .. engine.batch .. ")")
 end
 
@@ -1087,6 +1096,9 @@ SlashCmdList.HOTSCRAPQ = function(arg)
             .. "   exempt from the no-item-level rule: " .. tostring(info.exempt))
         msg("-> catalyst: " .. tostring(info.catalyst) .. "   item level: " .. tostring(info.ilvl)
             .. "   readable: " .. tostring(info.loaded) .. "   kept: " .. tostring((protectReason(info))))
+    elseif arg:match("^timing") then
+        engine.timing = not engine.timing
+        msg("Timing messages " .. (engine.timing and "ON: each batch now reports how long the game and the addon took." or "off."))
     elseif arg:match("^remove") then
         msg("scrapper holds " .. scrapCount() .. " item(s); trying CraftingRemoveScrapItem...")
         if not CraftingRemoveScrapItem then msg("CraftingRemoveScrapItem doesn't exist.") return end
@@ -1103,6 +1115,7 @@ SlashCmdList.HOTSCRAPQ = function(arg)
         msg("Open the Item Scrapper; the queue panel appears on its right.")
         msg("/scrapq clear - clear picked slots    /scrapq debug - print what the scrapper reports")
         msg("/scrapq scan <bag> <slot> - show what the keep list reads from an item")
+        msg("/scrapq timing - toggle per-batch timing messages")
     end
 end
 

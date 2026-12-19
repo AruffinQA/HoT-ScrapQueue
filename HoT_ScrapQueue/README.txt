@@ -1,4 +1,4 @@
-HoT Scrap Queue 1.4.1  (WoW 3.3.5a / ChromieCraft)
+HoT Scrap Queue 1.4.2  (WoW 3.3.5a / ChromieCraft)
 
 Two panels attach to the Item Scrapper window (Scrapping tab): the queue on its right and the
 Keep List on its left.
@@ -53,7 +53,8 @@ Safety
 Buttons: Refill = rebuild the queue from your picked slots and fill the scrapper.
          Stop = end the run.  Clear picks = unqueue everything.
 
-Commands: /scrapq clear     clear picked slots
+Commands: /scrapq timing    show per-batch timing (game vs addon)
+          /scrapq clear     clear picked slots
           /scrapq scan <bag> <slot>   show what the Keep List reads from an item (bag 0 = backpack)
           /scrapq debug     print what the scrapper reports (useful if something misbehaves)
 
@@ -71,3 +72,4 @@ Commands: /scrapq clear     clear picked slots
 1.4: Always-on protections: Artifact / Legendary items, and items with no item level or below 10
      (grey items, shirts and the Ornate Spyglass exempt). /scrapq scan now also shows rarity and slot type.
 1.4.1: fixed Artifact items not being protected (this server reports them as rarity 7).
+1.4.2: near-instant refills between batches (see CHANGELOG).

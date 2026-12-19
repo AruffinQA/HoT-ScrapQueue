@@ -43,6 +43,7 @@ Two panels attach to the Item Scrapper:
 | `/scrapq clear` | Clear the picked slots |
 | `/scrapq debug` | Print what the scrapper's functions report |
 | `/scrapq scan <bag> <slot>` | Show the catalyst, item level, rarity and keep decision read from an item (bag 0 = backpack) |
+| `/scrapq timing` | Toggle per-batch timing: how long the game took to scrap, and how long the addon took to refill |
 | `/scrapq remove` | Test whether the addon can empty the scrapper by itself |
 
 ## How it talks to the game

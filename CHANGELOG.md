@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.2
+- Much faster refills: the next batch is loaded and Scrap re-clicked about 0.1 s after the previous one
+  finishes (was roughly 1 s). The engine now checks progress 30 times a second, the pause between batches
+  is 0.05 s and the re-click is immediate.
+- `/scrapq timing` prints, for each batch, how long the game took to scrap it and how long the addon took
+  to refill and re-click.
+
 ## 1.4.1
 - Fixed Artifact items not being protected: this server reports Artifact as rarity 7 (stock 3.3.5 uses 6),
   so the rule now protects every rarity from 5 up, and also any item whose tooltip says "Artifact" or

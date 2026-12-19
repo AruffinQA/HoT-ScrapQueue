@@ -183,6 +183,8 @@ CraftingScrapBtn = new("Button", "CraftingScrapBtn", CraftingScrapFrame)
 CraftingScrapBtn._scripts.OnClick = function()
     if #W.scrapList == 0 then return end
     W.counts.clicks = W.counts.clicks + 1
+    W.clickTimes = W.clickTimes or {}
+    W.clickTimes[#W.clickTimes + 1] = W.now
     W.destroying, W.scrapList, W.destroyAt = W.scrapList, {}, W.now + W.scrapDelay
 end
 
